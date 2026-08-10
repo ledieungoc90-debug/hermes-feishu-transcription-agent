@@ -1,1 +1,11 @@
 .worktrees/
+.env
+.env.local
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.log
+data/
+.hermes/
+secrets/
