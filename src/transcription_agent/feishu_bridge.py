@@ -34,7 +34,9 @@ class FeishuBridge:
         routed = route_message(incoming)
         if routed is None or not self._store.claim(routed.event_id):
             return
+        logging.info("Processing Feishu event %s (%s)", routed.event_id, incoming.chat_type)
         answer = self._hermes.chat(routed.session_id, routed.session_key, routed.prompt)
+        logging.info("Hermes completed event %s", routed.event_id)
         request = (lark.im.v1.ReplyMessageRequest.builder()
                    .message_id(routed.reply_to_message_id)
                    .request_body(lark.im.v1.ReplyMessageRequestBody.builder()
@@ -43,7 +45,9 @@ class FeishuBridge:
                                  .build()).build())
         response = self._client.im.v1.message.reply(request)
         if not response.success():
+            logging.error("Feishu reply failed for event %s: %s %s", routed.event_id, response.code, response.msg)
             raise RuntimeError(f"Feishu reply failed: {response.code} {response.msg}")
+        logging.info("Feishu reply completed event %s", routed.event_id)
 
 
 def run_bridge(settings) -> None:
